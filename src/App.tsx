@@ -50,6 +50,7 @@ export default function App() {
   const [adminChecked, setAdminChecked] = useState(false);
   const [menuOpen, setMenuOpen]       = useState(false);
   const [isRealTrading, setIsRealTrading] = useState(false);
+  const [accountNumber, setAccountNumber] = useState("");
 
   const authed = !!session?.ok;
 
@@ -83,10 +84,13 @@ export default function App() {
   }, [session?.ok, session?.email, session?.onboarding_complete]);
 
   useEffect(() => {
-    if (!session?.ok) { setIsAdmin(false); setAdminChecked(true); return; }
+    if (!session?.ok) { setIsAdmin(false); setAdminChecked(true); setAccountNumber(""); return; }
     checkAdmin();
     api.apiRequest("/config", { method: "GET" })
       .then((cfg: any) => setIsRealTrading(!!cfg?.real_trading))
+      .catch(() => {});
+    api.apiRequest("/profile", { method: "GET" })
+      .then((p: any) => setAccountNumber(p?.account_number || ""))
       .catch(() => {});
   }, [session?.ok, session?.email]);
 
@@ -145,7 +149,10 @@ export default function App() {
           }}>
             <div>
               <div style={{ fontSize: 11, fontWeight: 900 }}>Asymmetric AI</div>
-              <div style={{ fontSize: 8, opacity: 0.5 }}>{session.email}</div>
+              {accountNumber
+                ? <div style={{ fontSize: 9, fontWeight: 800, color: "rgba(0,255,209,.7)" }}>#{accountNumber}</div>
+                : <div style={{ fontSize: 8, opacity: 0.5 }}>{session.email}</div>
+              }
             </div>
             <div style={{
               fontSize: 10, fontWeight: 700,
@@ -176,8 +183,11 @@ export default function App() {
           position: "sticky", top: 0, height: "100vh", overflowY: "auto",
         }}>
           <div style={{ fontSize: 14, fontWeight: 900, marginBottom: 2 }}>Asymmetric AI</div>
-          <div style={{ fontSize: 10, opacity: 0.55, marginBottom: 16 }}>
-            <b>{session.email}</b>
+          <div style={{ marginBottom: 16 }}>
+            {accountNumber
+              ? <div style={{ fontSize: 12, fontWeight: 900, color: "rgba(0,255,209,.75)", letterSpacing: ".05em" }}>#{accountNumber}</div>
+              : <div style={{ fontSize: 10, opacity: 0.55 }}><b>{session.email}</b></div>
+            }
           </div>
           <div style={{
             padding: "9px 11px", borderRadius: 10,
@@ -241,7 +251,10 @@ export default function App() {
         }}>
           <div>
             <div style={{ fontSize: 11, fontWeight: 900 }}>Asymmetric AI</div>
-            <div style={{ fontSize: 8, opacity: 0.5 }}>{session.email}</div>
+            {accountNumber
+              ? <div style={{ fontSize: 9, fontWeight: 800, color: "rgba(0,255,209,.7)" }}>#{accountNumber}</div>
+              : <div style={{ fontSize: 8, opacity: 0.5 }}>{session.email}</div>
+            }
           </div>
           <button
             onClick={() => setMenuOpen((o) => !o)}
@@ -325,8 +338,11 @@ export default function App() {
         position: "sticky", top: 0, height: "100vh", overflowY: "auto",
       }}>
         <div style={{ fontSize: 14, fontWeight: 900, marginBottom: 2 }}>Asymmetric AI</div>
-        <div style={{ fontSize: 10, opacity: 0.55, marginBottom: 12 }}>
-          <b>{session.email}</b>
+        <div style={{ marginBottom: 12 }}>
+          {accountNumber
+            ? <div style={{ fontSize: 12, fontWeight: 900, color: "rgba(0,255,209,.75)", letterSpacing: ".05em" }}>#{accountNumber}</div>
+            : <div style={{ fontSize: 10, opacity: 0.55 }}><b>{session.email}</b></div>
+          }
         </div>
 
         {allNavItems.map(({ to, label }) => (
