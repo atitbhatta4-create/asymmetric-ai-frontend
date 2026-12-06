@@ -275,6 +275,7 @@ export default function Dashboard() {
 
   const [equity, setEquity] = useState(NaN);
   const [displayName, setDisplayName] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
   const [isRealTrading, setIsRealTrading] = useState(false);
   const [liveSymbol, setLiveSymbol] = useState("BTCUSDT");
   const [livePrice, setLivePrice] = useState(0);
@@ -388,8 +389,9 @@ export default function Dashboard() {
           setIsRealTrading(!!cfg.real_trading);
         } catch {}
         try {
-          const prof = await apiGet<{ display_name?: string }>("/profile");
+          const prof = await apiGet<{ display_name?: string; account_number?: string }>("/profile");
           setDisplayName(prof.display_name || "");
+          setAccountNumber(prof.account_number || "");
         } catch {}
         await loadExchangeStatus();
         await loadAutoStatus();
@@ -688,6 +690,11 @@ export default function Dashboard() {
             {displayName && (
               <div className="brandSub">
                 Welcome back, {displayName} {isRealTrading ? "· Live Trading" : "· Demo"}
+              </div>
+            )}
+            {accountNumber && (
+              <div style={{ fontSize: 10, color: "rgba(0,255,209,.55)", fontWeight: 700, letterSpacing: ".06em", marginTop: 2 }}>
+                Account #{accountNumber}
               </div>
             )}
           </div>

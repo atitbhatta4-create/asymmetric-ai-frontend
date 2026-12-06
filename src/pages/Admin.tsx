@@ -13,6 +13,7 @@ type AdminStatus = {
 
 type UserRow = {
   email: string;
+  account_number: string;
   created_at: string;
   equity: number;
   session_id: number;
@@ -192,6 +193,9 @@ export default function Admin() {
   const [composeSubject,     setComposeSubject]     = useState("");
   const [composeMessage,     setComposeMessage]     = useState("");
   const [composeSending,     setComposeSending]     = useState(false);
+  const [composeIdInput,     setComposeIdInput]     = useState("");
+  const [composeIdLookupMsg, setComposeIdLookupMsg] = useState("");
+  const [supportFilterQ,     setSupportFilterQ]     = useState("");
 
   // ── Admin data ──────────────────────────────────────────────────────────────
   const loadAnalytics = async () => {
@@ -419,6 +423,23 @@ export default function Admin() {
     }
   };
 
+  const lookupAccountId = async () => {
+    const id = composeIdInput.trim();
+    if (!id) return;
+    setComposeIdLookupMsg("Looking up…");
+    try {
+      const res = await api.apiRequest(`/admin/users/by-account/${encodeURIComponent(id)}`, { method: "GET" }) as any;
+      if (res?.email) {
+        setComposeEmail(res.email);
+        setComposeIdLookupMsg(`Found: ${res.email}`);
+      } else {
+        setComposeIdLookupMsg("No user found with that ID.");
+      }
+    } catch {
+      setComposeIdLookupMsg("No user found with that ID.");
+    }
+  };
+
   const sendInitiateMessage = async () => {
     if (!composeEmail.trim() || !composeMessage.trim() || composeSending) return;
     setComposeSending(true);
@@ -610,14 +631,14 @@ export default function Admin() {
             Users (click to open details)
           </div>
           <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
-            <input value={userQ} onChange={(e) => setUserQ(e.target.value)} placeholder="Search email…" style={inputStyle} />
+            <input value={userQ} onChange={(e) => setUserQ(e.target.value)} placeholder="Search email or account ID…" style={inputStyle} />
             <button onClick={refreshUsers} style={btnStyle}>Search</button>
           </div>
           <div style={{ marginTop: 12, overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 980 }}>
               <thead>
                 <tr style={{ textAlign: "left", fontSize: 11, opacity: 0.7 }}>
-                  <th style={th}>AI</th><th style={th}>Email</th><th style={th}>Created</th>
+                  <th style={th}>AI</th><th style={th}>ID</th><th style={th}>Email</th><th style={th}>Created</th>
                   <th style={th}>Equity <span style={{ fontWeight: 400, opacity: 0.45, fontSize: 10 }}>(last sync)</span></th>
                   <th style={th}>Today PnL</th><th style={th}>Trades</th><th style={th}>Win%</th>
                   <th style={th}>Open</th><th style={th}>Last Active</th><th style={th}>Exchange</th><th style={th}>Actions</th>
@@ -628,6 +649,9 @@ export default function Admin() {
                   <tr key={u.email} style={{ borderBottom: "1px solid rgba(255,255,255,.06)" }}>
                     <td style={{ ...td, textAlign: "center" }}>
                       <div style={{ width: 9, height: 9, borderRadius: "50%", background: u.ai_running ? "rgba(0,255,209,.9)" : "rgba(255,80,120,.6)", display: "inline-block" }} title={u.ai_running ? "AI Running" : "AI Off"} />
+                    </td>
+                    <td style={{ ...td, fontWeight: 900, fontSize: 11, color: "rgba(0,255,209,.7)", letterSpacing: ".04em", whiteSpace: "nowrap" }}>
+                      #{u.account_number || "—"}
                     </td>
                     <td style={{ ...td, fontWeight: 950 }}>
                       <span onClick={() => openUser(u.email)} style={{ cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>{u.email}</span>
@@ -649,7 +673,7 @@ export default function Admin() {
                   </tr>
                 ))}
                 {users.length === 0 && (
-                  <tr><td style={{ padding: 14, opacity: 0.7 }} colSpan={11}>No users found.</td></tr>
+                  <tr><td style={{ padding: 14, opacity: 0.7 }} colSpan={12}>No users found.</td></tr>
                 )}
               </tbody>
             </table>
@@ -1309,6 +1333,14 @@ export default function Admin() {
               </div>
             </div>
 
+            {/* Filter by email or account ID */}
+            <input
+              value={supportFilterQ}
+              onChange={e => setSupportFilterQ(e.target.value)}
+              placeholder="Filter by email or account ID…"
+              style={{ width: "100%", marginBottom: 10, padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,.10)", background: "rgba(0,0,0,.22)", color: "white", fontSize: 12, boxSizing: "border-box" }}
+            />
+
             {/* Compose — admin-initiated message */}
             {showCompose && (
               <div style={{
@@ -1317,10 +1349,25 @@ export default function Admin() {
                 display: "flex", flexDirection: "column", gap: 8,
               }}>
                 <div style={{ fontSize: 12, fontWeight: 900, color: "#00ffe0", marginBottom: 2 }}>New message to user</div>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <input
+                    value={composeIdInput}
+                    onChange={e => { setComposeIdInput(e.target.value); setComposeIdLookupMsg(""); }}
+                    onKeyDown={e => e.key === "Enter" && lookupAccountId()}
+                    placeholder="Account ID (e.g. 123456)"
+                    style={{ flex: 1, padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,.12)", background: "rgba(0,0,0,.22)", color: "white", fontSize: 12 }}
+                  />
+                  <button onClick={lookupAccountId} style={{ ...btnStyle, fontSize: 11, padding: "7px 10px" }}>Lookup</button>
+                </div>
+                {composeIdLookupMsg && (
+                  <div style={{ fontSize: 11, color: composeIdLookupMsg.startsWith("Found") ? "#00ffe0" : "rgba(255,80,120,.9)", marginTop: -4 }}>
+                    {composeIdLookupMsg}
+                  </div>
+                )}
                 <input
                   value={composeEmail}
                   onChange={e => setComposeEmail(e.target.value)}
-                  placeholder="User email"
+                  placeholder="User email (or use ID lookup above)"
                   style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,.12)", background: "rgba(0,0,0,.22)", color: "white", fontSize: 12 }}
                 />
                 <input
@@ -1349,7 +1396,11 @@ export default function Admin() {
               <div style={{ opacity: 0.4, fontSize: 12 }}>No tickets yet</div>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {supportTickets.map((t) => {
+              {supportTickets.filter(t => {
+                if (!supportFilterQ.trim()) return true;
+                const q = supportFilterQ.trim().toLowerCase();
+                return (t.user_email || "").toLowerCase().includes(q) || (t.account_number || "").includes(q);
+              }).map((t) => {
                 const isLate = t.status === "open" && t.wait_hours > 24;
                 const isSelected = supportViewId === t.id;
                 return (
@@ -1373,6 +1424,9 @@ export default function Admin() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <div style={{ fontSize: 12, fontWeight: 900, color: isLate ? "#f87171" : "white" }}>
                         {t.user_email}
+                        {t.account_number && (
+                          <span style={{ marginLeft: 6, fontSize: 10, color: "rgba(0,255,209,.6)", fontWeight: 700 }}>#{t.account_number}</span>
+                        )}
                       </div>
                       <span style={{
                         fontSize: 9, fontWeight: 900, padding: "2px 7px", borderRadius: 6,
