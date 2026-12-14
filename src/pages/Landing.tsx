@@ -392,7 +392,7 @@ function FoundingMembers({ onCTA }: { onCTA: () => void }) {
               {/* card header */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ width: 30, height: 30, borderRadius: 9, background: `linear-gradient(135deg,${GN},#00b8ff)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900, color: "#050814" }}>A</div>
+                  <img src="/logo.png" alt="Asymmetric AI" style={{ width: 30, height: 30, borderRadius: 9, objectFit: "cover", display: "block" }} />
                   <span style={{ fontSize: 12, fontWeight: 900, color: T }}>Asymmetric AI</span>
                 </div>
                 <span style={{ fontSize: 8, fontWeight: 900, color: "#050814", background: GN, padding: "3px 9px", borderRadius: 6, letterSpacing: ".08em", whiteSpace: "nowrap" }}>
@@ -1073,7 +1073,7 @@ function Footer({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => vo
           {/* brand */}
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-              <div style={{ width: 28, height: 28, borderRadius: 8, background: `linear-gradient(135deg,${GN},#00b8ff)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 900, color: "#050814" }}>A</div>
+              <img src="/logo.png" alt="Asymmetric AI" style={{ width: 28, height: 28, borderRadius: 8, objectFit: "cover", display: "block" }} />
               <span style={{ fontSize: 15, fontWeight: 900, color: T }}>Asymmetric AI</span>
             </div>
             <p style={{ fontSize: 13, color: S, lineHeight: 1.7, maxWidth: 240 }}>
